@@ -38,8 +38,8 @@ unsigned long debounceTimeRight=0;
 int lastReadingUp=HIGH;
 int stableStateUp=HIGH;
 unsigned long debounceTimeUp=0;
-int lastReadingSelect = HIGH;
-int stableStateSelect = HIGH;
+int lastReadingSelect=HIGH;
+int stableStateSelect=HIGH;
 unsigned long debounceTimeSelect = 0;
 
 // nickname settings
@@ -118,7 +118,7 @@ void setup() {
   // sd card module setup
   sdOk=SD.begin(SD_CS_PIN);
   
-  if (sdOk) {
+  if (sdOk){
     loadTopFive();
   }
   score=0;
@@ -225,7 +225,6 @@ void loop() {
           (char)('A'+selectedLetter);
       nicknameLength++;
       nickname[nicknameLength]='\0';
-      
       if (nicknameLength>=3){
         startGame();  // name is now complete and game starts
       } else {
@@ -272,7 +271,7 @@ void loop() {
   // timer logic
   if (gameRunning){
     unsigned long currentMillis=millis();
-    if (currentMillis-previousMillis>=1000) {
+    if (currentMillis-previousMillis>=1000){
       previousMillis+=1000;
       timeLeft--;
       updateLCD();
@@ -322,9 +321,8 @@ int getColumn(int letter){
   return letter-18;
 }
 
-void displayNicknameEntry() {
+void displayNicknameEntry(){
   lcd.clear();
-  
   // Row 0 - entered 3 letter name
   lcd.setCursor(0,0);
   lcd.print("NAME:");
@@ -332,11 +330,9 @@ void displayNicknameEntry() {
   lcd.print(" ");
   lcd.print(nicknameLength);
   lcd.print("/3");  
-
   // row 1 : a-i
   lcd.setCursor(0,1);
   lcd.print(" A B C D E F G H I");
-
   // row 2 : j-r
   lcd.setCursor(0,2);
   lcd.print(" J K L M N O P Q R");
@@ -344,8 +340,8 @@ void displayNicknameEntry() {
   // row 3 : s-z
   lcd.setCursor(0,3);
   lcd.print(" S T U V W X Y Z");
-  int row = getRow(selectedLetter) + 1;
-  int col = getColumn(selectedLetter);
+  int row=getRow(selectedLetter)+1;
+  int col=getColumn(selectedLetter);
   
   // each letter is two positions apart
   lcd.setCursor(col*2,row);
@@ -373,7 +369,6 @@ void resetToNicknameEntry(){
 void startGame(){
   score=0;
   timeLeft=60;
-  
   // countdown logic
   for (int i=3;i>=1;i--){
     lcd.clear();
@@ -407,26 +402,22 @@ void endGame(){
 // update lcd in parallel logic
 void updateLCD(){
   lcd.clear();
-  
   // row 0 - nickname
   lcd.setCursor(0,0);
   lcd.print("NAME: ");
   lcd.print(nickname);
-  
   // row 1 - score
   lcd.setCursor(0,1);
   lcd.print("SCORE: ");
   lcd.print(score);
-  
   // row 2 - timer
   lcd.setCursor(0,2);
   lcd.print("TIME LEFT: ");
-  if (timeLeft<10) {
+  if (timeLeft<10){
     lcd.print('0');
   }
   lcd.print(timeLeft);
   lcd.print(" sec");
-  
   // row 3 - game status
   lcd.setCursor(0,3);
   if (gameRunning){
@@ -442,7 +433,7 @@ void updateLCD(){
 
 // display leaderboard logic
 void showLeaderboard(){
-  if (sdOk) {
+  if (sdOk){
     loadTopFive();
   }
   lcd.clear();
@@ -450,7 +441,7 @@ void showLeaderboard(){
     lcd.setCursor(0,rank-1);
     lcd.print(rank);
     lcd.print(".");
-    if (getTopScore(rank)>0) {
+    if (getTopScore(rank)>0){
       lcd.print(topNickname[rank-1]);
       lcd.print(" ");
       lcd.print(getTopScore(rank));
@@ -474,7 +465,7 @@ void saveScore(){
     return;
   }
   File f = SD.open(SCORE_FILE,FILE_WRITE);
-  if (f) {
+  if (f){
     f.print(nickname);
     f.print(",");
     f.println(score);
@@ -490,7 +481,7 @@ void loadTopFive(){
     strcpy(topNickname[i],"---");
   }
   File f = SD.open(SCORE_FILE,FILE_READ); // error handling (if no score file is there)
-  if (!f) {
+  if (!f){
     return;
   }
   while (f.available()){
