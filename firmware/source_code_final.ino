@@ -142,30 +142,26 @@ void loop() {
           lastReadingLeft,
           stableStateLeft,
           debounceTimeLeft)) {
-      selectedLetter = (selectedLetter+25)%26;
+      selectedLetter=(selectedLetter+25)%26;
       displayNicknameEntry();                       
     }
-
     // move letter selector down
     if (buttonPressed(
           DOWN_BUTTON,
           lastReadingDown,
           stableStateDown,
           debounceTimeDown)) {
-
-      int row = getRow(selectedLetter);     // row cursor is on
-      int col = getColumn(selectedLetter);  // column cursor is on
-
-      if (row == 0) {
-        selectedLetter = 9 + col;        
-      } else if (row == 1) {
-        selectedLetter = 18 + (col % 8); 
+      int row=getRow(selectedLetter);     // row cursor is on
+      int col=getColumn(selectedLetter);  // column cursor is on
+      if (row==0) {
+        selectedLetter=9+col;        
+      } else if (row==1) {
+        selectedLetter=18+(col%8); 
       } else {
-        selectedLetter = col % 9;     
+        selectedLetter=col%9;     
       }
       displayNicknameEntry();
     }
-
     // move the letter selector right
     if (buttonPressed(
           RIGHT_BUTTON,
@@ -173,225 +169,160 @@ void loop() {
           stableStateRight,
           debounceTimeRight)) {
 
-      selectedLetter = (selectedLetter + 1) % 26;  
+      selectedLetter=(selectedLetter+1)%26;  
       displayNicknameEntry();             
     }
-
     // move letter selector up
     if (buttonPressed(
           UP_BUTTON,
           lastReadingUp,
           stableStateUp,
-          debounceTimeUp)) {
-
-      int row = getRow(selectedLetter);    
-      int col = getColumn(selectedLetter);
-
-      if (row == 2) {
-        selectedLetter = 9 + col;        
-      } else if (row == 1) {
-        selectedLetter = col;           
-      } else {
-        selectedLetter = 18 + (col % 8); 
+          debounceTimeUp)){
+      int row=getRow(selectedLetter);    
+      int col=getColumn(selectedLetter);
+      if (row==2){
+        selectedLetter=9+col;        
+      }else if (row==1){
+        selectedLetter=col;           
+      }else{
+        selectedLetter=18+(col%8); 
       }
-
       displayNicknameEntry();
     }
-
     // confirm letter / game reset button logic
     if (buttonPressed(
           SELECT_BUTTON,
           lastReadingSelect,
           stableStateSelect,
           debounceTimeSelect)) {
-
-      nickname[nicknameLength] =
-          (char)('A' + selectedLetter);
+      nickname[nicknameLength]=
+          (char)('A'+selectedLetter);
       nicknameLength++;                
-      nickname[nicknameLength] = '\0';   
-
-      if (nicknameLength >= 3) {
+      nickname[nicknameLength]='\0';   
+      if (nicknameLength>=3){
         startGame();  // name is now complete and game starts
       } else {
-        selectedLetter = 0;      
+        selectedLetter=0;      
         displayNicknameEntry();  
       }
     }
   }
-
   // sensor scoring initialization and logic
    if (gameRunning) {
-    int piezo10 = analogRead(PIEZO_10_PIN);
-    int piezo25 = analogRead(PIEZO_25_PIN);
-    int piezo50 = analogRead(PIEZO_50_PIN);
-    int piezo100 = analogRead(PIEZO_100_PIN);
-
-    if (millis() - lastHitTime >= hitCooldown) {
+    int piezo10=analogRead(PIEZO_10_PIN);
+    int piezo25=analogRead(PIEZO_25_PIN);
+    int piezo50=analogRead(PIEZO_50_PIN);
+    int piezo100=analogRead(PIEZO_100_PIN);
+    if (millis()-lastHitTime>=hitCooldown) {
       // ten point sensor
-      if (piezo10 > PIEZO_THRESHOLD) {
-        score += 10;
-        lastHitTime = millis();
+      if (piezo10>PIEZO_THRESHOLD) {
+        score+=10;
+        lastHitTime=millis();
         updateLCD();
       }
-
       // twenty-five point sensor
-      else if (piezo25 > PIEZO_THRESHOLD) {
-        score += 25;
-        lastHitTime = millis();
+      else if (piezo25>PIEZO_THRESHOLD){
+        score+=25;
+        lastHitTime=millis();
         updateLCD();
       }
-
-      // -------------------------
-      // 50 POINT TARGET
-      // -------------------------
-
-      else if (piezo50 > PIEZO_THRESHOLD) {
-
-        score += 50;
-
-        lastHitTime = millis();
-
+      //fifty point sensor
+      else if (piezo50>PIEZO_THRESHOLD){
+        score+=50;
+        lastHitTime=millis();
         updateLCD();
       }
-
-      // -------------------------
-      // 100 POINT TARGET
-      // -------------------------
-
-      else if (piezo100 > PIEZO_THRESHOLD) {
-
+      //hundred point target
+      else if (piezo100>PIEZO_THRESHOLD){
         score += 100;
-
-        lastHitTime = millis();
-
+        lastHitTime=millis();
         updateLCD();
       }
     }
   }
-
-  // -------------------------
-  // TIMER
-  // -------------------------
-  if (gameRunning) {
-
-    unsigned long currentMillis = millis();
-
-    // One second has passed
-    if (currentMillis - previousMillis >= 1000) {
-
-      previousMillis += 1000;
-
+  // timer logic
+  if (gameRunning){
+    unsigned long currentMillis=millis();
+    if (currentMillis-previousMillis>=1000) {
+      previousMillis+=1000;
       timeLeft--;
-
       updateLCD();
-
-      // Game is over
-      if (timeLeft <= 0) {
-        timeLeft = 0;
+      // game finish logic
+      if (timeLeft<=0) {
+        timeLeft=0;
         endGame();
         updateLCD();
       }
     }
   }
-
-
-  // Small delay to prevent excessive processing
   delay(10);
 }
-
-// -------------------------
-// BUTTON DEBOUNCE FUNCTION
-// Returns true once each time the button is pressed
-// -------------------------
+// button press function
 bool buttonPressed(
   int buttonPin,
   int &lastReading,
   int &stableState,
   unsigned long &debounceTime
-) {
-  int reading = digitalRead(buttonPin);
-
-  if (reading != lastReading) {
-    debounceTime = millis();
-    lastReading = reading;
+){
+  int reading=digitalRead(buttonPin);
+  if (reading!=lastReading){
+    debounceTime=millis();
+    lastReading=reading;
   }
-
-  if (millis() - debounceTime > debounceDelay) { 
-    if (reading != stableState) {
-      stableState = reading;
-      if (stableState == LOW) {
-        return true;  // LOW means pressed, so report a press
+  if (millis()-debounceTime>debounceDelay){ 
+    if (reading!=stableState){
+      stableState=reading;
+      if (stableState==LOW){
+        return true;
       }
     }
   }
-
-  return false;  // No new press
+  return false;
 }
-
-// -------------------------
-// ALPHABET ROW AND COLUMN
-// -------------------------
 int getRow(int letter) {
-  if (letter < 9) return 0;   // A-I are on row 0
-  if (letter < 18) return 1;  // J-R are on row 1
-  return 2;                   // S-Z are on row 2
+  if (letter<9) return 0; 
+  if (letter<18) return 1;  
+  return 2;                   
 }
-
 int getColumn(int letter) {
-  if (letter < 9) return letter;        // Row 0: column = letter number
-  if (letter < 18) return letter - 9;   // Row 1: subtract the 9 letters before it
-  return letter - 18;                   // Row 2: subtract the 18 letters before it
+  if (letter<9) return letter;
+  if (letter<18) return letter-9;
+  return letter-18;                  
 }
-
-// -------------------------
-// DISPLAY NICKNAME ENTRY
-// -------------------------
 void displayNicknameEntry() {
-  lcd.clear();  // Wipe the screen before redrawing
-
-  // Row 0: nickname
-  lcd.setCursor(0, 0);       
+  lcd.clear();
+  // Row 0 - entered 3 letter name
+  lcd.setCursor(0,0);       
   lcd.print("NAME:");       
   lcd.print(nickname);      
   lcd.print(" ");            
   lcd.print(nicknameLength); 
   lcd.print("/3");           
-
-  // Row 1: A-I
-  lcd.setCursor(0, 1);
+  // row 1 : a-i
+  lcd.setCursor(0,1);
   lcd.print(" A B C D E F G H I");
-
-  // Row 2: J-R
-  lcd.setCursor(0, 2);
+  // row 2 : j-r
+  lcd.setCursor(0,2);
   lcd.print(" J K L M N O P Q R");
-
-  // Row 3: S-Z
-  lcd.setCursor(0, 3);
+  // Row 3 : s-z
+  lcd.setCursor(0,3);
   lcd.print(" S T U V W X Y Z");
-
-  // Highlight the selected letter
   int row = getRow(selectedLetter) + 1;
   int col = getColumn(selectedLetter);
-
   // Each letter is two positions apart
-  lcd.setCursor(col * 2, row);               
-  lcd.print('|');                             // Left bracket
-  lcd.print((char)('A' + selectedLetter));    // The letter itself
-  lcd.print('|');                             // Right bracket
+  lcd.setCursor(col*2,row);               
+  lcd.print('|');                             // left letter selection bracket
+  lcd.print((char)('A'+selectedLetter));    // current selected letter
+  lcd.print('|');                             // right letter selection bracket
 }
-
-// -------------------------
-// RESET TO NICKNAME ENTRY
-// Clears everything and returns to the name-entry screen
-// -------------------------
+// returns to name entry screen
 void resetToNicknameEntry() {
-  nickname[0] = '_';  // Clear first letter
-  nickname[1] = '_';  // Clear second letter
-  nickname[2] = '_';  // Clear third letter
-  nickname[3] = '\0'; // End of string
-
-  nicknameLength = 0;  // No letters chosen yet
-  selectedLetter = 0;  // Cursor back to 'A'
+  nickname[0]='_';
+  nickname[1]='_';
+  nickname[2]='_';
+  nickname[3]='\0';
+  nicknameLength = 0; 
+  selectedLetter = 0;
 
   score = 0;                  // Clear the score
   timeLeft = 60;              // Reset the timer
