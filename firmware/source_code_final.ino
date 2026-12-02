@@ -4,21 +4,26 @@
 #include <SD.h>
 #include <string.h>
 #include <stdlib.h>
+
 // sensors
 #define PIEZO_10_PIN A0
 #define PIEZO_25_PIN A1
 #define PIEZO_50_PIN A2
 #define PIEZO_100_PIN A3
+
 // button pin assignments
 #define LEFT_BUTTON 3
 #define DOWN_BUTTON 4
 #define RIGHT_BUTTON 5
 #define UP_BUTTON 7
 #define SELECT_BUTTON 8
+
 // sd card
 #define SD_CS_PIN 10
+
 // lcd
 LiquidCrystal_I2C lcd(0x27,20,4);
+
 // button debounce
 const unsigned long debounceDelay=50;
 int lastReadingLeft=HIGH;
@@ -36,26 +41,33 @@ unsigned long debounceTimeUp=0;
 int lastReadingSelect = HIGH;
 int stableStateSelect = HIGH;
 unsigned long debounceTimeSelect = 0;
+
 // nickname settings
 char nickname[4]={'_','_','_','\0'};
 int nicknameLength=0;
 int selectedLetter=0;  // A = 0, Z = 25
+
 // game variables
 int score=0;
 int timeLeft=60;
 bool gameRunning=false;
 bool gameFinished=false;
+
 // used for timer
 unsigned long previousMillis=0;
 unsigned long lastHitTime=0;
+
 // minimum time between sensor hits
 const unsigned long hitCooldown=200;
+
 // how hard the target must be hit
 const int PIEZO_THRESHOLD=100;
+
 // game over and leaderboard screen section
 bool showingLeaderboard=false;                 
 unsigned long gameOverTime=0;                   
 const unsigned long leaderboardDelay=5000;     
+
 // sd card 
 const char SCORE_FILE[]="SCORES.TXT";
 const int TOP_N=5;
@@ -78,11 +90,13 @@ void resetToNicknameEntry();
 void showLeaderboard();
 void saveScore();
 void loadTopFive();
+
 void insertTop(
   unsigned long sc,
   const char* nick
 );
 unsigned long getTopScore(int rank);
+
 void setup() {
   Wire.begin(); 
   pinMode(PIEZO_10_PIN,INPUT);   
@@ -94,13 +108,16 @@ void setup() {
   pinMode(RIGHT_BUTTON,INPUT_PULLUP);
   pinMode(UP_BUTTON,INPUT_PULLUP);
   pinMode(SELECT_BUTTON,INPUT_PULLUP);
+  
   // lcd initialization sequence
   lcd.init();     
   lcd.backlight();
   lcd.display();    
   lcd.clear();      
+  
   // sd card module setup
   sdOk=SD.begin(SD_CS_PIN); 
+  
   if (sdOk) {
     loadTopFive();   
   }
@@ -110,6 +127,7 @@ void setup() {
   gameFinished=false;  
   displayNicknameEntry();
 }
+
 void loop() {
   if (gameRunning) {
     if (buttonPressed(
@@ -121,12 +139,14 @@ void loop() {
       updateLCD(); 
     }
   }
+  
   if (gameFinished) {
     bool selectPressed=buttonPressed(
         SELECT_BUTTON,
         lastReadingSelect,
         stableStateSelect,
         debounceTimeSelect);
+    
     if (!showingLeaderboard) {
       if (millis()-gameOverTime>=leaderboardDelay) {
         showingLeaderboard=true; 
@@ -136,6 +156,7 @@ void loop() {
       resetToNicknameEntry(); 
     }
   }
+  
   if (!gameRunning && !gameFinished) {
     if (buttonPressed(
           LEFT_BUTTON,
@@ -145,6 +166,7 @@ void loop() {
       selectedLetter=(selectedLetter+25)%26;
       displayNicknameEntry();                       
     }
+    
     // move letter selector down
     if (buttonPressed(
           DOWN_BUTTON,
@@ -153,6 +175,7 @@ void loop() {
           debounceTimeDown)) {
       int row=getRow(selectedLetter);     // row cursor is on
       int col=getColumn(selectedLetter);  // column cursor is on
+      
       if (row==0) {
         selectedLetter=9+col;        
       } else if (row==1) {
@@ -162,6 +185,7 @@ void loop() {
       }
       displayNicknameEntry();
     }
+    
     // move the letter selector right
     if (buttonPressed(
           RIGHT_BUTTON,
@@ -172,6 +196,7 @@ void loop() {
       selectedLetter=(selectedLetter+1)%26;  
       displayNicknameEntry();             
     }
+    
     // move letter selector up
     if (buttonPressed(
           UP_BUTTON,
@@ -180,6 +205,7 @@ void loop() {
           debounceTimeUp)){
       int row=getRow(selectedLetter);    
       int col=getColumn(selectedLetter);
+      
       if (row==2){
         selectedLetter=9+col;        
       }else if (row==1){
@@ -189,6 +215,7 @@ void loop() {
       }
       displayNicknameEntry();
     }
+    
     // confirm letter / game reset button logic
     if (buttonPressed(
           SELECT_BUTTON,
@@ -199,6 +226,7 @@ void loop() {
           (char)('A'+selectedLetter);
       nicknameLength++;                
       nickname[nicknameLength]='\0';   
+      
       if (nicknameLength>=3){
         startGame();  // name is now complete and game starts
       } else {
@@ -207,6 +235,7 @@ void loop() {
       }
     }
   }
+  
   // sensor scoring initialization and logic
    if (gameRunning) {
     int piezo10=analogRead(PIEZO_10_PIN);
@@ -240,6 +269,7 @@ void loop() {
       }
     }
   }
+  
   // timer logic
   if (gameRunning){
     unsigned long currentMillis=millis();
@@ -247,6 +277,7 @@ void loop() {
       previousMillis+=1000;
       timeLeft--;
       updateLCD();
+      
       // game finish logic
       if (timeLeft<=0) {
         timeLeft=0;
@@ -257,6 +288,7 @@ void loop() {
   }
   delay(10);
 }
+
 // button press function
 bool buttonPressed(
   int buttonPin,
@@ -284,37 +316,45 @@ int getRow(int letter) {
   if (letter<18) return 1;  
   return 2;                   
 }
+
 int getColumn(int letter) {
   if (letter<9) return letter;
   if (letter<18) return letter-9;
   return letter-18;                  
 }
+
 void displayNicknameEntry() {
   lcd.clear();
+  
   // Row 0 - entered 3 letter name
   lcd.setCursor(0,0);       
   lcd.print("NAME:");       
   lcd.print(nickname);      
   lcd.print(" ");            
   lcd.print(nicknameLength); 
-  lcd.print("/3");           
+  lcd.print("/3");  
+  
   // row 1 : a-i
   lcd.setCursor(0,1);
   lcd.print(" A B C D E F G H I");
+  
   // row 2 : j-r
   lcd.setCursor(0,2);
   lcd.print(" J K L M N O P Q R");
+  
   // row 3 : s-z
   lcd.setCursor(0,3);
   lcd.print(" S T U V W X Y Z");
   int row = getRow(selectedLetter) + 1;
   int col = getColumn(selectedLetter);
+  
   // each letter is two positions apart
   lcd.setCursor(col*2,row);               
   lcd.print('|');                             // left letter selection bracket
   lcd.print((char)('A'+selectedLetter));    // current selected letter
   lcd.print('|');                             // right letter selection bracket
 }
+
 // returns to name entry screen
 void resetToNicknameEntry() {
   nickname[0]='_';
@@ -329,10 +369,12 @@ void resetToNicknameEntry() {
   showingLeaderboard=false; 
   displayNicknameEntry();  
 }
+
 // start game 
 void startGame() {
   score=0;           
-  timeLeft=60;       
+  timeLeft=60;      
+  
   // countdown logic
   for (int i = 3;i>=1;i--) {
     lcd.clear();
@@ -353,6 +395,7 @@ void startGame() {
   lastHitTime=0;
   updateLCD();
 }
+
 // end game logic
 void endGame(){
   gameRunning=false;
@@ -361,17 +404,21 @@ void endGame(){
   gameOverTime=millis();
   saveScore();
 }
+
 // update lcd in parallel logic
 void updateLCD() {
   lcd.clear();
+  
   // row 0 - nickname
   lcd.setCursor(0,0);
   lcd.print("NAME: ");
   lcd.print(nickname); 
+  
   // row 1 - score
   lcd.setCursor(0,1);
   lcd.print("SCORE: ");
   lcd.print(score); 
+  
   // row 2 - timer
   lcd.setCursor(0,2);
   lcd.print("TIME LEFT: ");
@@ -380,6 +427,7 @@ void updateLCD() {
   }
   lcd.print(timeLeft);
   lcd.print(" sec");
+  
   // row 3 - game status
   lcd.setCursor(0,3);
   if (gameRunning){
@@ -392,6 +440,7 @@ void updateLCD() {
     lcd.print("ENTER NICKNAME");
   }
 }
+
 // display leaderboard logic
 void showLeaderboard() {
   if (sdOk) {
@@ -419,6 +468,7 @@ void showLeaderboard() {
   lcd.setCursor(13,3);
   lcd.print("START");
 }
+
 // save data logic
 void saveScore(){
   if (!sdOk){
@@ -433,6 +483,7 @@ void saveScore(){
     insertTop(score,nickname);
   }
 }
+
 // load top five at pinball boot
 void loadTopFive() {
   for (int i=0;i<TOP_N;i++){
@@ -460,6 +511,7 @@ void loadTopFive() {
   }
   f.close();
 }
+
 // sorting top five scores logic
 void insertTop(
   unsigned long sc,
@@ -483,6 +535,7 @@ void insertTop(
   }
   topNickname[pos][3]='\0';
 }
+
 // leaderboard index logic
 unsigned long getTopScore(int rank) {
   if (rank<1||rank>TOP_N) {
