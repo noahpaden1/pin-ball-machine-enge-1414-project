@@ -64,9 +64,9 @@ const unsigned long hitCooldown=200;
 const int PIEZO_THRESHOLD=100;
 
 // game over and leaderboard screen section
-bool showingLeaderboard=false;                 
-unsigned long gameOverTime=0;                   
-const unsigned long leaderboardDelay=5000;     
+bool showingLeaderboard=false;
+unsigned long gameOverTime=0;
+const unsigned long leaderboardDelay=5000;
 
 // sd card 
 const char SCORE_FILE[]="SCORES.TXT";
@@ -99,10 +99,10 @@ unsigned long getTopScore(int rank);
 
 void setup() {
   Wire.begin(); 
-  pinMode(PIEZO_10_PIN,INPUT);   
-  pinMode(PIEZO_25_PIN,INPUT);  
-  pinMode(PIEZO_50_PIN,INPUT);   
-  pinMode(PIEZO_100_PIN,INPUT);  
+  pinMode(PIEZO_10_PIN,INPUT);
+  pinMode(PIEZO_25_PIN,INPUT);
+  pinMode(PIEZO_50_PIN,INPUT);
+  pinMode(PIEZO_100_PIN,INPUT);
   pinMode(LEFT_BUTTON,INPUT_PULLUP);
   pinMode(DOWN_BUTTON,INPUT_PULLUP);
   pinMode(RIGHT_BUTTON,INPUT_PULLUP);
@@ -110,21 +110,21 @@ void setup() {
   pinMode(SELECT_BUTTON,INPUT_PULLUP);
   
   // lcd initialization sequence
-  lcd.init();     
+  lcd.init();
   lcd.backlight();
-  lcd.display();    
-  lcd.clear();      
+  lcd.display();
+  lcd.clear();
   
   // sd card module setup
-  sdOk=SD.begin(SD_CS_PIN); 
+  sdOk=SD.begin(SD_CS_PIN);
   
   if (sdOk) {
-    loadTopFive();   
+    loadTopFive();
   }
-  score=0;           
-  timeLeft=60;        
-  gameRunning=false;   
-  gameFinished=false;  
+  score=0;
+  timeLeft=60;
+  gameRunning=false;
+  gameFinished=false;
   displayNicknameEntry();
 }
 
@@ -135,8 +135,8 @@ void loop() {
           lastReadingSelect,
           stableStateSelect,
           debounceTimeSelect)) {
-      endGame();    
-      updateLCD(); 
+      endGame();
+      updateLCD();
     }
   }
   
@@ -149,11 +149,11 @@ void loop() {
     
     if (!showingLeaderboard){
       if (millis()-gameOverTime>=leaderboardDelay){
-        showingLeaderboard=true; 
-        showLeaderboard();      
+        showingLeaderboard=true;
+        showLeaderboard();
       }
     } else if (selectPressed){
-      resetToNicknameEntry(); 
+      resetToNicknameEntry();
     }
   }
   
@@ -164,7 +164,7 @@ void loop() {
           stableStateLeft,
           debounceTimeLeft)){
       selectedLetter=(selectedLetter+25)%26;
-      displayNicknameEntry();                       
+      displayNicknameEntry();
     }
     
     // move letter selector down
@@ -177,11 +177,11 @@ void loop() {
       int col=getColumn(selectedLetter);  // column cursor is on
       
       if (row==0){
-        selectedLetter=9+col;        
+        selectedLetter=9+col;
       } else if (row==1){
         selectedLetter=18+(col%8); 
       } else{
-        selectedLetter=col%9;     
+        selectedLetter=col%9;
       }
       displayNicknameEntry();
     }
@@ -192,8 +192,8 @@ void loop() {
           lastReadingRight,
           stableStateRight,
           debounceTimeRight)) {
-      selectedLetter=(selectedLetter+1)%26;  
-      displayNicknameEntry();             
+      selectedLetter=(selectedLetter+1)%26;
+      displayNicknameEntry();
     }
     
     // move letter selector up
@@ -202,15 +202,15 @@ void loop() {
           lastReadingUp,
           stableStateUp,
           debounceTimeUp)){
-      int row=getRow(selectedLetter);    
+      int row=getRow(selectedLetter);
       int col=getColumn(selectedLetter);
       
       if (row==2){
-        selectedLetter=9+col;        
+        selectedLetter=9+col;
       }else if (row==1){
-        selectedLetter=col;           
+        selectedLetter=col;
       }else{
-        selectedLetter=18+(col%8); 
+        selectedLetter=18+(col%8);
       }
       displayNicknameEntry();
     }
@@ -223,14 +223,14 @@ void loop() {
           debounceTimeSelect)) {
       nickname[nicknameLength]=
           (char)('A'+selectedLetter);
-      nicknameLength++;                
-      nickname[nicknameLength]='\0';   
+      nicknameLength++;
+      nickname[nicknameLength]='\0';
       
       if (nicknameLength>=3){
         startGame();  // name is now complete and game starts
       } else {
-        selectedLetter=0;      
-        displayNicknameEntry();  
+        selectedLetter=0;
+        displayNicknameEntry();
       }
     }
   }
@@ -268,7 +268,7 @@ void loop() {
       }
     }
   }
-  
+
   // timer logic
   if (gameRunning){
     unsigned long currentMillis=millis();
@@ -300,7 +300,7 @@ bool buttonPressed(
     debounceTime=millis();
     lastReading=reading;
   }
-  if (millis()-debounceTime>debounceDelay){ 
+  if (millis()-debounceTime>debounceDelay){
     if (reading!=stableState){
       stableState=reading;
       if (stableState==LOW){
@@ -311,36 +311,36 @@ bool buttonPressed(
   return false;
 }
 int getRow(int letter){
-  if (letter<9) return 0; 
-  if (letter<18) return 1;  
-  return 2;                   
+  if (letter<9) return 0;
+  if (letter<18) return 1;
+  return 2;
 }
 
 int getColumn(int letter){
   if (letter<9) return letter;
   if (letter<18) return letter-9;
-  return letter-18;                  
+  return letter-18;
 }
 
 void displayNicknameEntry() {
   lcd.clear();
   
   // Row 0 - entered 3 letter name
-  lcd.setCursor(0,0);       
-  lcd.print("NAME:");       
-  lcd.print(nickname);      
-  lcd.print(" ");            
-  lcd.print(nicknameLength); 
+  lcd.setCursor(0,0);
+  lcd.print("NAME:");
+  lcd.print(nickname);
+  lcd.print(" ");
+  lcd.print(nicknameLength);
   lcd.print("/3");  
-  
+
   // row 1 : a-i
   lcd.setCursor(0,1);
   lcd.print(" A B C D E F G H I");
-  
+
   // row 2 : j-r
   lcd.setCursor(0,2);
   lcd.print(" J K L M N O P Q R");
-  
+
   // row 3 : s-z
   lcd.setCursor(0,3);
   lcd.print(" S T U V W X Y Z");
@@ -348,7 +348,7 @@ void displayNicknameEntry() {
   int col = getColumn(selectedLetter);
   
   // each letter is two positions apart
-  lcd.setCursor(col*2,row);               
+  lcd.setCursor(col*2,row);
   lcd.print('|');                             // left letter selection bracket
   lcd.print((char)('A'+selectedLetter));    // current selected letter
   lcd.print('|');                             // right letter selection bracket
@@ -360,28 +360,28 @@ void resetToNicknameEntry(){
   nickname[1]='_';
   nickname[2]='_';
   nickname[3]='\0';
-  nicknameLength=0; 
+  nicknameLength=0;
   selectedLetter=0;
-  score=0;                
-  timeLeft=60;             
-  gameFinished=false;     
-  showingLeaderboard=false; 
-  displayNicknameEntry();  
+  score=0;
+  timeLeft=60;
+  gameFinished=false;
+  showingLeaderboard=false;
+  displayNicknameEntry();
 }
 
-// start game 
+// start game
 void startGame(){
-  score=0;           
-  timeLeft=60;      
+  score=0;
+  timeLeft=60;
   
   // countdown logic
-  for (int i = 3;i>=1;i--){
+  for (int i=3;i>=1;i--){
     lcd.clear();
     lcd.setCursor(3,1);
     lcd.print("GAME STARTS IN");
     lcd.setCursor(9,2);
-    lcd.print(i);                
-    delay(1000); 
+    lcd.print(i);
+    delay(1000);
   }
   lcd.clear();
   lcd.setCursor(8,1);
@@ -411,12 +411,12 @@ void updateLCD(){
   // row 0 - nickname
   lcd.setCursor(0,0);
   lcd.print("NAME: ");
-  lcd.print(nickname); 
+  lcd.print(nickname);
   
   // row 1 - score
   lcd.setCursor(0,1);
   lcd.print("SCORE: ");
-  lcd.print(score); 
+  lcd.print(score);
   
   // row 2 - timer
   lcd.setCursor(0,2);
@@ -471,11 +471,11 @@ void showLeaderboard(){
 // save data logic
 void saveScore(){
   if (!sdOk){
-    return; 
+    return;
   }
   File f = SD.open(SCORE_FILE,FILE_WRITE);
   if (f) {
-    f.print(nickname); 
+    f.print(nickname);
     f.print(",");
     f.println(score);
     f.close();
@@ -486,7 +486,7 @@ void saveScore(){
 // load top five at pinball boot
 void loadTopFive(){
   for (int i=0;i<TOP_N;i++){
-    topScore[i]=0;              
+    topScore[i]=0;
     strcpy(topNickname[i],"---");
   }
   File f = SD.open(SCORE_FILE,FILE_READ); // error handling (if no score file is there)
@@ -495,7 +495,7 @@ void loadTopFive(){
   }
   while (f.available()){
     String line=f.readStringUntil('\n');
-    line.trim();                           
+    line.trim();
     int comma=line.indexOf(',');
     if (comma<0) continue;
     String nickString = line.substring(0,comma);
