@@ -234,7 +234,7 @@ void loop() {
       }
       //hundred point target
       else if (piezo100>PIEZO_THRESHOLD){
-        score += 100;
+        score+=100;
         lastHitTime=millis();
         updateLCD();
       }
@@ -304,12 +304,12 @@ void displayNicknameEntry() {
   // row 2 : j-r
   lcd.setCursor(0,2);
   lcd.print(" J K L M N O P Q R");
-  // Row 3 : s-z
+  // row 3 : s-z
   lcd.setCursor(0,3);
   lcd.print(" S T U V W X Y Z");
   int row = getRow(selectedLetter) + 1;
   int col = getColumn(selectedLetter);
-  // Each letter is two positions apart
+  // each letter is two positions apart
   lcd.setCursor(col*2,row);               
   lcd.print('|');                             // left letter selection bracket
   lcd.print((char)('A'+selectedLetter));    // current selected letter
@@ -321,226 +321,172 @@ void resetToNicknameEntry() {
   nickname[1]='_';
   nickname[2]='_';
   nickname[3]='\0';
-  nicknameLength = 0; 
-  selectedLetter = 0;
-
-  score = 0;                  // Clear the score
-  timeLeft = 60;              // Reset the timer
-  gameFinished = false;       // Leave the "game over" state
-  showingLeaderboard = false; // Leave the leaderboard screen
-
-  displayNicknameEntry();  // Show the name-entry screen
+  nicknameLength=0; 
+  selectedLetter=0;
+  score=0;                
+  timeLeft=60;             
+  gameFinished=false;     
+  showingLeaderboard=false; 
+  displayNicknameEntry();  
 }
-
-// -------------------------
-// START GAME
-// -------------------------
+// start game 
 void startGame() {
-  score = 0;             // Start from zero points
-  timeLeft = 60;         // Full 60 seconds
-
-  // Countdown: 3, 2, 1
-  for (int i = 3; i >= 1; i--) {
+  score=0;           
+  timeLeft=60;       
+  // countdown logic
+  for (int i = 3;i>=1;i--) {
     lcd.clear();
-    lcd.setCursor(3, 1);
+    lcd.setCursor(3,1);
     lcd.print("GAME STARTS IN");
-    lcd.setCursor(9, 2);
+    lcd.setCursor(9,2);
     lcd.print(i);                
     delay(1000); 
   }
-
-  
   lcd.clear();
-  lcd.setCursor(8, 1);
+  lcd.setCursor(8,1);
   lcd.print("GO!");
   delay(700);
-
-  gameRunning = true;
-  gameFinished = false;
-  showingLeaderboard = false;
-
-  previousMillis = millis();
-  lastHitTime = 0;
-
+  gameRunning=true;
+  gameFinished=false;
+  showingLeaderboard=false;
+  previousMillis=millis();
+  lastHitTime=0;
   updateLCD();
 }
-
-// -------------------------
-// END GAME
-// -------------------------
-void endGame() {
-  gameRunning = false;
-  gameFinished = true;
-  showingLeaderboard = false;
-  gameOverTime = millis();
-
+// end game logic
+void endGame(){
+  gameRunning=false;
+  gameFinished=true;
+  showingLeaderboard=false;
+  gameOverTime=millis();
   saveScore();
 }
-
-// -------------------------
-// UPDATE GAME LCD
-// -------------------------
+// update lcd in parallel logic
 void updateLCD() {
   lcd.clear();
-
-  // Row 0: nickname
-  lcd.setCursor(0, 0);
+  // row 0 - nickname
+  lcd.setCursor(0,0);
   lcd.print("NAME: ");
-  lcd.print(nickname);  // Show the player's 3 letters
-
-  // Row 1: score
-  lcd.setCursor(0, 1);
+  lcd.print(nickname); 
+  // row 1 - score
+  lcd.setCursor(0,1);
   lcd.print("SCORE: ");
-  lcd.print(score);  // Show the current score
-
-  // Row 2: timer
-  lcd.setCursor(0, 2);
+  lcd.print(score); 
+  // row 2 - timer
+  lcd.setCursor(0,2);
   lcd.print("TIME LEFT: ");
-  if (timeLeft < 10) {
+  if (timeLeft<10) {
     lcd.print('0');
   }
   lcd.print(timeLeft);
   lcd.print(" sec");
-
-  // Row 3: game status
-  lcd.setCursor(0, 3);
-  if (gameRunning) {
+  // row 3 - game status
+  lcd.setCursor(0,3);
+  if (gameRunning){
     lcd.print("GAME RUNNING");
   }
-  else if (gameFinished) {
+  else if (gameFinished){
     lcd.print("GAME OVER!");
   }
-  else {
+  else{
     lcd.print("ENTER NICKNAME");
   }
 }
-
-// -------------------------
-// SHOW LEADERBOARD
-// -------------------------
+// display leaderboard logic
 void showLeaderboard() {
-  // Reload the saved scores so the leaderboard reflects the SD card contents.
   if (sdOk) {
     loadTopFive();
   }
-
   lcd.clear();
-
-
-  for (int rank = 1; rank <= 4; rank++) {
-    lcd.setCursor(0, rank - 1);
+  for (int rank=1;rank<=4;rank++){
+    lcd.setCursor(0,rank-1);
     lcd.print(rank);
     lcd.print(".");
-
-    if (getTopScore(rank) > 0) {
-      lcd.print(topNickname[rank - 1]);
+    if (getTopScore(rank)>0) {
+      lcd.print(topNickname[rank-1]);
       lcd.print(" ");
       lcd.print(getTopScore(rank));
-    } else {
+    }else{
       lcd.print("---");
     }
   }
-
-  lcd.setCursor(13, 0);
+  lcd.setCursor(13,0);
   lcd.print("PRESS");
-  lcd.setCursor(13, 1);
+  lcd.setCursor(13,1);
   lcd.print("SELECT");
-  lcd.setCursor(13, 2);
+  lcd.setCursor(13,2);
   lcd.print("TO");
-  lcd.setCursor(13, 3);
+  lcd.setCursor(13,3);
   lcd.print("START");
 }
-
-// -------------------------
-// SAVE FINAL SCORE
-// Format: nickname,score
-// -------------------------
-void saveScore() {
-  if (!sdOk) {
+// save data logic
+void saveScore(){
+  if (!sdOk){
     return; 
   }
-
-  File f = SD.open(SCORE_FILE, FILE_WRITE);
+  File f = SD.open(SCORE_FILE,FILE_WRITE);
   if (f) {
     f.print(nickname); 
     f.print(",");
     f.println(score);
     f.close();
-
-    insertTop(score, nickname);
+    insertTop(score,nickname);
   }
 }
-
-// -------------------------
-// LOAD TOP FIVE AT BOOT
-// -------------------------
+// load top five at pinball boot
 void loadTopFive() {
-  for (int i = 0; i < TOP_N; i++) {
-    topScore[i] = 0;              
-    strcpy(topNickname[i], "---");
+  for (int i=0;i<TOP_N;i++){
+    topScore[i]=0;              
+    strcpy(topNickname[i],"---");
   }
-
-  File f = SD.open(SCORE_FILE, FILE_READ);
-
+  File f = SD.open(SCORE_FILE,FILE_READ); // error handling (if no score file is there)
   if (!f) {
-    return;  // No file means no scores to load
+    return;
   }
-
   while (f.available()) {
-    String line = f.readStringUntil('\n');
+    String line=f.readStringUntil('\n');
     line.trim();                           
-
-    int comma = line.indexOf(',');
-    if (comma < 0) continue;
-
-    String nickString = line.substring(0, comma);
+    int comma=line.indexOf(',');
+    if (comma<0) continue;
+    String nickString = line.substring(0,comma);
     nickString.trim();
-
     unsigned long savedScore =
-      strtoul(line.substring(comma + 1).c_str(), NULL, 10);
-
-    char savedNick[4] = {'_', '_', '_', '\0'};
-
-    for (int i = 0; i < 3 && i < nickString.length(); i++) {
-      savedNick[i] = nickString[i];
+      strtoul(line.substring(comma+1).c_str(),NULL,10);
+    char savedNick[4] = {'_','_','_','\0'};
+    for (int i=0;i<3&&i<nickString.length();i++) {
+      savedNick[i]=nickString[i];
     }
-
-    insertTop(savedScore, savedNick);
+    insertTop(savedScore,savedNick);
   }
-
   f.close();
 }
-// -------------------------
-// KEEP TOP FIVE SORTED
-// -------------------------
+// sorting top five scores logic
 void insertTop(
   unsigned long sc,
   const char* nick
 ) {
-  int pos = TOP_N;
-  for (int i = 0; i < TOP_N; i++) {
-    if (sc > topScore[i]) {
-      pos = i;
+  int pos=TOP_N;
+  for (int i=0;i<TOP_N;i++) {
+    if (sc>topScore[i]) {
+      pos=i;
       break;
     }
   }
-  if (pos == TOP_N) return;
-  for (int i = TOP_N - 1; i > pos; i--) {
-    topScore[i] = topScore[i - 1];
-    strcpy(topNickname[i], topNickname[i - 1]);
+  if (pos==TOP_N) return;
+  for (int i=TOP_N-1;i>pos;i--){
+    topScore[i]=topScore[i-1];
+    strcpy(topNickname[i],topNickname[i-1]);
   }
-  topScore[pos] = sc;
-  for (int i = 0; i < 3; i++) {
-    topNickname[pos][i] = nick[i];
+  topScore[pos]=sc;
+  for (int i=0;i<3;i++){
+    topNickname[pos][i]=nick[i];
   }
-  topNickname[pos][3] = '\0';
+  topNickname[pos][3]='\0';
 }
-// -------------------------
-// LEADERBOARD INDEXING
-// -------------------------
+// leaderboard index logic
 unsigned long getTopScore(int rank) {
-  if (rank < 1 || rank > TOP_N) {
+  if (rank<1||rank>TOP_N) {
     return 0;
   }
-  return topScore[rank - 1];
+  return topScore[rank-1];
 }
